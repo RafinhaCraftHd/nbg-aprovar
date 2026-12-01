@@ -6,7 +6,13 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#121815">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%236a58a8%22/%3E%3C/svg%3E">
-<title>NB Garden · Aprovar imagens</title>
+<title>NB Garden · Aprovar</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NB Aprovar">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Italiana&family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
@@ -29,7 +35,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-vis
 .gut{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
 
 header{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding-block:10px 8px;border-bottom:1px solid var(--line)}
-h1{font:400 22px/1 var(--f-display);letter-spacing:.05em;margin:0;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+h1{font:400 21px/1 var(--f-display);letter-spacing:.05em;margin:0;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 h1 small{display:block;font:500 11px/1.3 var(--f-body);letter-spacing:0;color:var(--muted);margin-top:4px}
 .mode{display:inline-grid;grid-auto-flow:column;gap:3px;background:var(--chip);border-radius:9px;padding:3px}
 .mode button{font:600 13px/1 var(--f-body);border:0;background:transparent;border-radius:7px;padding:10px 13px;cursor:pointer;min-height:38px}
@@ -123,20 +129,54 @@ textarea{min-height:90px;resize:vertical}
 #welcome p{margin:0;color:var(--muted);line-height:1.5}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:9px 14px;border-radius:999px;font-size:13px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.on{opacity:1}
+.top{display:flex;align-items:center;gap:10px;width:100%}
+.tabs{display:inline-grid;grid-auto-flow:column;gap:3px;background:var(--chip);border-radius:999px;padding:3px}
+.tabs button{font:600 13.5px/1 var(--f-body);border:0;background:transparent;border-radius:999px;padding:10px 14px;min-height:40px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+.ib{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;cursor:pointer;flex:none}
+.row2{display:flex;gap:8px;align-items:center;width:100%;min-width:0}
+.row2 .filters{flex:1 1 auto;min-width:0;flex-basis:auto}
+.mode{flex:none}
+.steps{margin:4px 0;padding-left:22px;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.45}
+.steps b{font-weight:700}
+.steps .ico{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;background:var(--chip);vertical-align:middle;margin:0 2px}
+/* feed de vídeos */
+#vfeed{flex:1 1 auto;min-height:0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;background:#000}
+.vi{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;background:#000;overflow:hidden}
+.vi video{max-width:100%;max-height:100%;width:auto;height:100%;aspect-ratio:9/16;object-fit:contain;background:#000;display:block}
+.vi .vinfo{position:absolute;left:0;right:76px;bottom:0;padding:40px 14px 14px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75));display:flex;flex-direction:column;gap:5px;pointer-events:none}
+.vi .vinfo .t1{font:600 18px/1.2 var(--f-body)} .vi .vinfo .t1 b{font:500 12px/1 var(--f-mono);color:#e9c98a;margin-right:6px}
+.vi .vinfo .t2{font-size:12.5px;opacity:.85}
+.vi .vinfo .was{font-size:12.5px;background:rgba(255,255,255,.16);border-radius:7px;padding:6px 8px;align-self:flex-start;max-width:100%}
+.vi .vinfo .pill{align-self:flex-start;font:700 10.5px/1 var(--f-body);letter-spacing:.06em;text-transform:uppercase;padding:6px 8px;border-radius:5px;background:rgba(255,255,255,.2)}
+.vi[data-st="ok"] .pill{background:#3f9a45} .vi[data-st="no"] .pill{background:#c0503f}
+.vi .side{position:absolute;right:10px;bottom:24px;display:flex;flex-direction:column;gap:14px;align-items:center}
+.vi .side button{width:56px;height:56px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(0,0,0,.35);color:#fff;font:700 24px/1 var(--f-body);display:grid;place-items:center;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.vi .side .vok[aria-pressed="true"]{background:#3f9a45;border-color:#3f9a45} .vi .side .vno[aria-pressed="true"]{background:#c0503f;border-color:#c0503f}
+.vi .side small{display:block;font:600 11px/1 var(--f-body);color:#fff;margin-top:-8px;text-shadow:0 1px 3px #000}
+.vi .snd{position:absolute;top:12px;right:12px;font:600 12.5px/1 var(--f-body);color:#fff;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:9px 12px;cursor:pointer}
+.vi .big{position:absolute;inset:0;margin:auto;width:76px;height:76px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:30px;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .2s}
+.vi.paused .big{opacity:1}
+.vi .vbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.25)}.vi .vbar i{display:block;height:100%;width:0;background:#fff}
+body.sec-vid footer{display:none}
+body.sec-vid .prog{display:none}
 @media (min-width:900px){ h1{font-size:28px} }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header class="gut">
-  <h1>Aprovar imagens<small id="who"></small></h1>
-  <div class="mode" role="group" aria-label="Vista"><button type="button" data-m="swipe">Swipe</button><button type="button" data-m="grid">Todas</button></div>
-  <div class="filters" id="filters" role="group" aria-label="Mostrar"></div>
+  <div class="top"><h1>NB Garden<small id="who"></small></h1>
+    <div class="tabs" role="tablist" aria-label="Secção"><button type="button" role="tab" data-sec="img">Imagens</button><button type="button" role="tab" data-sec="vid">Vídeos</button></div>
+    <button type="button" id="installBtn" class="ib" aria-label="Pôr no ecrã principal" title="Pôr no ecrã principal"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></div>
+  <div class="row2" id="imgCtl"><div class="mode" role="group" aria-label="Vista"><button type="button" data-m="swipe">Swipe</button><button type="button" data-m="grid">Todas</button></div>
+  <div class="filters" id="filters" role="group" aria-label="Mostrar"></div></div>
   <div class="prog"><span id="count"></span><span class="bar" aria-hidden="true"><i id="bar"></i></span><span id="sync"></span></div>
 </header>
 <main>
   <section id="deck" class="gut" aria-live="polite"></section>
   <section id="grid" class="gut" hidden></section>
+  <section id="vfeed" hidden aria-label="Vídeos"></section>
 </main>
 <footer class="gut">
   <a class="pbtn wa" id="wa" href="#" target="_blank" rel="noopener">Enviar resumo</a>
@@ -155,11 +195,19 @@ textarea{min-height:90px;resize:vertical}
 <div class="sheet-wrap" id="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="welT">
   <div class="sheet gut">
     <h3 id="welT">NB Garden</h3>
-    <p>Vais ver as imagens do jardim, uma a uma. Arrasta para a <b>direita</b> se estiver bem e para a <b>esquerda</b> se não estiver; nesse caso diz-nos porquê. As respostas ficam guardadas e o Rafael vê-as.</p>
+    <p>Vais ver as imagens do jardim, uma a uma. Arrasta para a <b>direita</b> se estiver bem e para a <b>esquerda</b> se não estiver; nesse caso diz-nos porquê. Na aba <b>Vídeos</b> vês os filmes e aprovas da mesma forma. As respostas ficam guardadas e o Rafael vê-as.</p>
     <label for="name" style="font-weight:600">Como te chamas?</label>
     <input type="text" id="name" autocomplete="given-name" placeholder="O teu nome">
     <span class="err" id="nameE"></span>
     <button type="button" class="pbtn" id="start">Começar</button>
+  </div>
+</div>
+<div class="sheet-wrap" id="install" hidden role="dialog" aria-modal="true" aria-labelledby="insT">
+  <div class="sheet gut">
+    <h3 id="insT">Pôr no ecrã principal</h3>
+    <p class="sub">Assim abres a app com um toque, em ecrã inteiro, como as outras.</p>
+    <ol class="steps" id="insSteps"></ol>
+    <div class="row"><button type="button" class="pbtn sec" id="insClose">Fechar</button><button type="button" class="pbtn" id="insGo" hidden>Instalar</button></div>
   </div>
 </div>
 <div id="zoom" hidden><img id="zoomImg" alt=""></div>
@@ -178,6 +226,8 @@ let me=ls.get("nbg-me",null); if(!me||!me.dev){ me={name:"",dev:"d"+Math.random(
 let mine=ls.get("nbg-mine",{});            // {versionId:{st,why}}
 let sel=ls.get("nbg-sel",{});              // {key:versionId}
 let mode=ls.get("nbg-mode", matchMedia("(pointer:coarse)").matches?"swipe":"grid");
+let sec=ls.get("nbg-sec","img"), soundOn=false, feedBuilt=false, deferredInstall=null;
+const VIDS=(window.VIDEOS||[]).map(v=>({...v, vid:v.id, v:1, img:v.poster}));
 let filter="todo", show3d=false, hist=[], pending=null, pos=0, others={}, queueOut=ls.get("nbg-queue",[]);
 
 const FILTERS=[["todo","Por avaliar"],["all","Todas"],["c40","40 cenas novas"],["antigas","Anteriores"],["rev","Em revisão"],["ok","Aprovadas"],["no","Não aprovadas"]];
@@ -219,6 +269,10 @@ function undo(){ const h=hist.pop(); if(!h) return; if(h.prev){ mine[h.r.vid]=h.
 
 function counts(){ const L=list(); let ok=0,no=0; L.forEach(r=>{const s=stOf(r); if(s==="ok")ok++; else if(s==="no")no++;}); return {n:L.length,ok,no,d:ok+no}; }
 function render(){
+  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.sec===sec)));
+  document.body.classList.toggle("sec-vid",sec==="vid"); $("#imgCtl").hidden=sec!=="img"; $("#vfeed").hidden=sec!=="vid";
+  if(sec==="vid"){ $("#deck").hidden=true; $("#grid").hidden=true; renderFeed(); updateSend(); return; }
+  pauseAll();
   const c=counts();
   $("#count").textContent=`${c.d}/${c.n} · ✓ ${c.ok} · ✕ ${c.no}`; $("#bar").style.width=(c.d/c.n*100)+"%";
   $("#filters").innerHTML=FILTERS.map(([k,l])=>`<button type="button" data-f="${k}" aria-pressed="${k===filter}">${l}<b>${filtered(k).length}</b></button>`).join("");
@@ -263,7 +317,8 @@ function ask(r,el){ pending={r,el}; $("#whyS").textContent=`${r.n} · ${r.t}`; $
   document.querySelectorAll("#chips button").forEach(b=>b.setAttribute("aria-pressed","false")); $("#why").hidden=false; setTimeout(()=>$("#whyTx").focus(),60); }
 function cancelWhy(){ $("#why").hidden=true; const p=pending; pending=null; if(p&&p.el){ p.el.classList.add("anim"); p.el.style.transform=""; p.el.querySelectorAll(".stamp").forEach(s=>s.style.opacity=0);} }
 function sendWhy(){ const why=$("#whyTx").value.trim().replace(/;\s*$/,""); if(why.length<3){ $("#whyE").textContent="Escreve ou escolhe o que tem de mudar para continuar."; $("#whyTx").focus(); return; }
-  const p=pending; pending=null; $("#why").hidden=true; if(p.el) fly(p.el,-1,()=>decide(p.r,"no",why)); else decide(p.r,"no",why); }
+  const p=pending; pending=null; $("#why").hidden=true; if(p.el) fly(p.el,-1,()=>decide(p.r,"no",why)); else { decide(p.r,"no",why);
+    if(String(p.r.vid).startsWith("v-")){ const a=document.querySelector(`.vi[data-id="${p.r.vid}"]`); if(a) nextVideo(a); } } }
 function drag(el,r){
   if(!el) return; let x0=0,y0=0,dx=0,on=false,id=null; const ok=el.querySelector(".stamp.ok"), no=el.querySelector(".stamp.no");
   el.addEventListener("pointerdown",e=>{ if(e.target.closest("button")) return; id=e.pointerId; x0=e.clientX; y0=e.clientY; dx=0; on=false; el.classList.remove("anim"); });
@@ -277,12 +332,64 @@ function drag(el,r){
 }
 function curR(){ return list().find(r=>r.vid===$("#deck").dataset.cur); }
 
+function pauseAll(){ document.querySelectorAll("#vfeed video").forEach(v=>v.pause()); }
+let io=null;
+function renderFeed(){
+  const F=$("#vfeed");
+  if(!feedBuilt){ feedBuilt=true;
+    F.innerHTML=VIDS.map(v=>`<article class="vi paused" data-id="${v.vid}">
+      <video src="${esc(v.src)}" poster="${esc(v.poster)}" playsinline loop muted preload="metadata"></video>
+      <span class="big" aria-hidden="true">▶</span>
+      <button type="button" class="snd">🔇 Som</button>
+      <div class="vinfo"><span class="pill"></span><div class="t1"><b>${esc(v.n)}</b>${esc(v.t)}</div><div class="t2">${esc(v.m)} · ${v.dur} s</div><div class="was" hidden></div></div>
+      <div class="side"><button type="button" class="vok" aria-label="Aprovar ${esc(v.t)}">✓</button><small>Aprovar</small><button type="button" class="vno" aria-label="Não aprovar ${esc(v.t)}">✕</button><small>Não</small></div>
+      <span class="vbar"><i></i></span></article>`).join("");
+    F.querySelectorAll("video").forEach(v=>{ v.addEventListener("timeupdate",()=>{ const i=v.closest(".vi").querySelector(".vbar i"); i.style.width=(v.currentTime/v.duration*100)+"%"; });
+      v.addEventListener("play",()=>v.closest(".vi").classList.remove("paused")); v.addEventListener("pause",()=>v.closest(".vi").classList.add("paused")); });
+    io=new IntersectionObserver(es=>es.forEach(e=>{ const v=e.target.querySelector("video"); if(e.isIntersecting&&e.intersectionRatio>.6&&sec==="vid"){ v.muted=!soundOn; v.play().catch(()=>{}); } else v.pause(); }),{root:F,threshold:[0,.6,1]});
+    F.querySelectorAll(".vi").forEach(a=>io.observe(a));
+  }
+  F.querySelectorAll(".vi").forEach(a=>{ const v=VIDS.find(x=>x.vid===a.dataset.id), m=mine[v.vid]||{}, st=m.st||"";
+    a.dataset.st=st; a.querySelector(".pill").textContent=st==="ok"?"Aprovado":st==="no"?"Não aprovado":"Por avaliar";
+    a.querySelector(".vok").setAttribute("aria-pressed",String(st==="ok")); a.querySelector(".vno").setAttribute("aria-pressed",String(st==="no"));
+    const w=a.querySelector(".was"); w.hidden=st!=="no"; w.textContent=m.why||""; a.querySelector(".snd").textContent=soundOn?"🔊 Som":"🔇 Som"; });
+  const vis=[...F.querySelectorAll(".vi")].find(a=>{const b=a.getBoundingClientRect(), fb=F.getBoundingClientRect(); return b.top>=fb.top-5&&b.top<fb.top+fb.height/2;});
+  if(vis){ const v=vis.querySelector("video"); v.muted=!soundOn; v.play().catch(()=>{}); }
+}
+function nextVideo(a){ const n=a.nextElementSibling; if(n) setTimeout(()=>n.scrollIntoView({behavior:"smooth"}),350); }
+/* instalar */
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); deferredInstall=e; });
+function showInstall(){
+  const sh='<span class="ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></span>';
+  $("#insSteps").innerHTML = isIOS
+    ? `<li>Abre este link no <b>Safari</b>.</li><li>Toca em <b>Partilhar</b> ${sh} na barra de baixo.</li><li>Desce e escolhe <b>Adicionar ao ecrã principal</b>.</li><li>Toca em <b>Adicionar</b>. O ícone NB aparece no ecrã.</li>`
+    : `<li>Abre este link no <b>Chrome</b>.</li><li>Toca nos <b>três pontos ⋮</b> em cima, à direita.</li><li>Escolhe <b>Adicionar ao ecrã principal</b> (ou <b>Instalar app</b>).</li><li>Confirma. O ícone NB aparece no ecrã.</li>`;
+  $("#insGo").hidden=!deferredInstall; $("#install").hidden=false; }
+if(standalone) $("#installBtn").hidden=true;
+
 function summary(){ const L=list(), ok=L.filter(r=>stOf(r)==="ok"), no=L.filter(r=>stOf(r)==="no"), todo=L.filter(r=>!stOf(r));
   let t=`NB Garden · avaliação das imagens${me.name?" · "+me.name:""}\n\nAprovadas (${ok.length}): ${ok.map(r=>r.n).join(", ")||"nenhuma"}\n\nNão aprovadas (${no.length}):\n`+(no.map(r=>`• ${r.n} ${r.t} (v${r.v}): ${mine[r.vid].why}`).join("\n")||"nenhuma");
-  if(todo.length) t+=`\n\nPor avaliar (${todo.length}): ${todo.map(r=>r.n).join(", ")}`; return t; }
+  if(todo.length) t+=`\n\nPor avaliar (${todo.length}): ${todo.map(r=>r.n).join(", ")}`;
+  const vok=VIDS.filter(v=>mine[v.vid]?.st==="ok"), vno=VIDS.filter(v=>mine[v.vid]?.st==="no");
+  if(vok.length||vno.length) t+=`\n\nVídeos aprovados (${vok.length}): ${vok.map(v=>v.n+" "+v.t).join(", ")||"nenhum"}\nVídeos não aprovados (${vno.length}):\n`+(vno.map(v=>`• ${v.n} ${v.t}: ${mine[v.vid].why}`).join("\n")||"nenhum");
+  return t; }
 function updateSend(){ $("#wa").href="https://wa.me/?text="+encodeURIComponent(summary()); }
 
 document.addEventListener("click",e=>{ const t=e.target;
+  const tb=t.closest(".tabs button"); if(tb){ sec=tb.dataset.sec; ls.set("nbg-sec",sec); return render(); }
+  if(t.closest("#installBtn")) return showInstall();
+  if(t.closest("#insClose")){ $("#install").hidden=true; return; }
+  if(t.closest("#insGo")&&deferredInstall){ deferredInstall.prompt(); deferredInstall.userChoice.finally(()=>{ deferredInstall=null; $("#install").hidden=true; }); return; }
+  if(t===$("#install")){ $("#install").hidden=true; return; }
+  const vi=t.closest(".vi");
+  if(vi){ const v=VIDS.find(x=>x.vid===vi.dataset.id), vid=vi.querySelector("video");
+    if(t.closest(".snd")){ soundOn=!soundOn; document.querySelectorAll("#vfeed video").forEach(x=>x.muted=!soundOn); return renderFeed(); }
+    if(t.closest(".vok")){ decide(v,"ok"); toast("Vídeo aprovado"); return nextVideo(vi); }
+    if(t.closest(".vno")){ vid.pause(); return ask(v,null); }
+    if(!soundOn){ soundOn=true; document.querySelectorAll("#vfeed video").forEach(x=>x.muted=!soundOn); vid.play().catch(()=>{}); return renderFeed(); }
+    if(vid.paused) vid.play().catch(()=>{}); else vid.pause(); return; }
   const m=t.closest(".mode button"); if(m){ mode=m.dataset.m; ls.set("nbg-mode",mode); return render(); }
   const f=t.closest("[data-f]"); if(f){ filter=f.dataset.f; pos=0; show3d=false; if(t.closest(".done")) { mode="grid"; ls.set("nbg-mode",mode);} return render(); }
   const z=t.closest("[data-zoom]"); if(z){ $("#zoomImg").src=z.dataset.zoom; $("#zoom").hidden=false; return; }
@@ -306,7 +413,8 @@ document.addEventListener("change",e=>{ const s=e.target.closest(".g select"); i
 document.addEventListener("keydown",e=>{
   if(!$("#why").hidden){ if(e.key==="Escape") cancelWhy(); if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)) sendWhy(); return; }
   if(!$("#zoom").hidden){ if(e.key==="Escape") $("#zoom").hidden=true; return; }
-  if(mode!=="swipe"||!$("#welcome").hidden||e.target.closest("input,textarea,select")) return;
+  if(e.key==="Escape"&&!$("#install").hidden){ $("#install").hidden=true; return; }
+  if(sec!=="img"||mode!=="swipe"||!$("#welcome").hidden||e.target.closest("input,textarea,select")) return;
   const r=curR(), el=$("#deck .card:not(.under)"); if(!r) return;
   if(e.key==="ArrowRight"){ e.preventDefault(); fly(el,1,()=>decide(r,"ok")); } else if(e.key==="ArrowLeft"){ e.preventDefault(); ask(r,el); } else if(e.key==="Backspace"){ undo(); }
 });
