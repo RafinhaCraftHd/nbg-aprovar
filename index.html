@@ -53,6 +53,11 @@ main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 /* swipe */
 #deck{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding-block:10px 10px;overflow:hidden}
 .pos{font:500 12px/1 var(--f-mono);color:var(--muted)}
+.posrow{display:flex;align-items:center;justify-content:center;gap:10px;flex:none}
+.fs{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.fs svg{width:18px;height:18px}
+body.focus header, body.focus footer{display:none!important}
+body.focus #deck{padding-block:calc(6px + env(safe-area-inset-top,0px)) calc(8px + env(safe-area-inset-bottom,0px))}
 .stack{position:relative;flex:1 1 auto;min-height:0;width:100%;max-width:560px;container-type:size}
 .card{position:absolute;inset:0;margin:auto;width:min(100cqw,calc(100cqh * 9 / 16));height:min(100cqh,calc(100cqw * 16 / 9));border-radius:18px;overflow:hidden;background:#111;
   box-shadow:0 12px 34px rgba(0,0,0,.28);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;will-change:transform}
@@ -226,7 +231,7 @@ let me=ls.get("nbg-me",null); if(!me||!me.dev){ me={name:"",dev:"d"+Math.random(
 let mine=ls.get("nbg-mine",{});            // {versionId:{st,why}}
 let sel=ls.get("nbg-sel",{});              // {key:versionId}
 let mode=ls.get("nbg-mode", matchMedia("(pointer:coarse)").matches?"swipe":"grid");
-let sec=ls.get("nbg-sec","img"), soundOn=false, feedBuilt=false, deferredInstall=null;
+let focusMode=ls.get("nbg-focus",false), sec=ls.get("nbg-sec","img"), soundOn=false, feedBuilt=false, deferredInstall=null;
 const VIDS=(window.VIDEOS||[]).map(v=>({...v, vid:v.id, v:1, img:v.poster}));
 let filter="todo", show3d=false, hist=[], pending=null, pos=0, others={}, queueOut=ls.get("nbg-queue",[]);
 
@@ -270,7 +275,8 @@ function undo(){ const h=hist.pop(); if(!h) return; if(h.prev){ mine[h.r.vid]=h.
 function counts(){ const L=list(); let ok=0,no=0; L.forEach(r=>{const s=stOf(r); if(s==="ok")ok++; else if(s==="no")no++;}); return {n:L.length,ok,no,d:ok+no}; }
 function render(){
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.sec===sec)));
-  document.body.classList.toggle("sec-vid",sec==="vid"); $("#imgCtl").hidden=sec!=="img"; $("#vfeed").hidden=sec!=="vid";
+  document.body.classList.toggle("sec-vid",sec==="vid");
+  document.body.classList.toggle("focus",focusMode&&sec==="img"&&mode==="swipe"); $("#imgCtl").hidden=sec!=="img"; $("#vfeed").hidden=sec!=="vid";
   if(sec==="vid"){ $("#deck").hidden=true; $("#grid").hidden=true; renderFeed(); updateSend(); return; }
   pauseAll();
   const c=counts();
@@ -296,7 +302,8 @@ function renderDeck(){
       ${x.rev?`<div class="note"><b>Em revisão:</b> ${esc(x.note)}</div>`:""}
       ${m.st?`<div class="was">Já ${m.st==="ok"?"aprovaste":"não aprovaste"}${m.why?": "+esc(m.why):""}</div>`:""}
       <div class="tools">${x.img3d?`<button type="button" data-a="3d" aria-pressed="${show3d}">Ver 3D</button>`:""}<button type="button" data-a="zoom">Ampliar</button>${vers}</div></div>`}</div>`;
-  D.innerHTML=`<div class="pos">${posTxt}</div><div class="stack">${nx?card(nx,true):""}${card(r,false)}</div>
+  const fsIco=focusMode?'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>':'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>';
+  D.innerHTML=`<div class="posrow"><div class="pos">${posTxt}</div><button type="button" class="fs" data-a="fs" aria-label="${focusMode?"Sair do ecrã inteiro":"Ver em ecrã inteiro"}" aria-pressed="${focusMode}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${fsIco}</svg></button></div><div class="stack">${nx?card(nx,true):""}${card(r,false)}</div>
     <div class="btns"><button type="button" class="bno" data-a="no" aria-label="Não aprovar">✕</button><button type="button" class="bundo" data-a="undo" aria-label="Desfazer a última" ${hist.length?"":"disabled"}>↶</button><button type="button" class="bok" data-a="ok" aria-label="Aprovar">✓</button></div>
     ${hist.length?"":'<p class="hint">Direita = aprovar · Esquerda = não aprovar</p>'}`;
   D.dataset.cur=r.vid; drag(D.querySelector(".card:not(.under)"), r);
@@ -402,7 +409,8 @@ document.addEventListener("click",e=>{ const t=e.target;
     tx.value=parts.join("; ")+(parts.length?"; ":""); tx.focus(); return; }
   if(t.closest("#start")) return startName();
   const a=t.closest("[data-a]");
-  if(a){ const A=a.dataset.a; if(A==="undo") return undo(); const r=curR(); if(!r) return; const el=$("#deck .card:not(.under)");
+  if(a){ const A=a.dataset.a; if(A==="undo") return undo();
+    if(A==="fs"){ focusMode=!focusMode; ls.set("nbg-focus",focusMode); return render(); } const r=curR(); if(!r) return; const el=$("#deck .card:not(.under)");
     if(A==="ok") return fly(el,1,()=>decide(r,"ok")); if(A==="no") return ask(r,el);
     if(A==="3d"){ show3d=!show3d; return render(); } if(A==="zoom"){ $("#zoomImg").src=show3d&&r.img3d?r.img3d:r.img; $("#zoom").hidden=false; return; } }
   const v=t.closest(".tools [data-v]"); if(v){ const r=curR(); sel[r.key]=v.dataset.v; ls.set("nbg-sel",sel); $("#deck").dataset.cur=v.dataset.v; return render(); }
@@ -416,6 +424,7 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Escape"&&!$("#install").hidden){ $("#install").hidden=true; return; }
   if(sec!=="img"||mode!=="swipe"||!$("#welcome").hidden||e.target.closest("input,textarea,select")) return;
   const r=curR(), el=$("#deck .card:not(.under)"); if(!r) return;
+  if(e.key==="Escape"&&focusMode){ focusMode=false; ls.set("nbg-focus",false); return render(); }
   if(e.key==="ArrowRight"){ e.preventDefault(); fly(el,1,()=>decide(r,"ok")); } else if(e.key==="ArrowLeft"){ e.preventDefault(); ask(r,el); } else if(e.key==="Backspace"){ undo(); }
 });
 function prompt0(s){ const ta=$("#whyTx"); toast("Não deu para copiar: usa o botão Enviar resumo"); }
