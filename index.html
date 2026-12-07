@@ -245,7 +245,7 @@ let focusMode=ls.get("nbg-focus",false), sec=ls.get("nbg-sec","img"), soundOn=fa
 const VIDS=(window.VIDEOS||[]).map(v=>({...v, vid:v.id, v:1, img:v.poster}));
 let filter="todo", show3d=false, hist=[], pending=null, pos=0, others={}, queueOut=ls.get("nbg-queue",[]);
 
-const FILTERS=[["todo","Por avaliar"],["all","Todas"],["c40","40 cenas novas"],["antigas","Anteriores"],["rev","Em revisão"],["ok","Aprovadas"],["no","Não aprovadas"]];
+const FILTERS=[["todo","Por avaliar"],["all","Todas"],["c40","Cenas novas"],["antigas","Anteriores"],["rev","Em revisão"],["ok","Aprovadas"],["no","Não aprovadas"]];
 const CHIPS=["Enquadramento diferente do 3D","Planta ou árvore errada","Edifício errado","Objeto ou pessoa a mais","Cara ou mãos estranhas","Luz ou cor","Parece falso / IA"];
 $("#chips").innerHTML=CHIPS.map(c=>`<button type="button" aria-pressed="false">${c}</button>`).join("");
 
