@@ -239,7 +239,7 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 const ITEMS=window.IMAGENS||[];
 let me=ls.get("nbg-me",null); if(!me||!me.dev){ me={name:"",dev:"d"+Math.random().toString(36).slice(2,10)+Date.now().toString(36)}; ls.set("nbg-me",me); }
 let mine=ls.get("nbg-mine",{});            // {versionId:{st,why}}
-let sel=ls.get("nbg-sel",{});              // {key:versionId}
+let sel=ls.get("nbg-sel2",{});              // {key:versionId}
 let mode=ls.get("nbg-mode", matchMedia("(pointer:coarse)").matches?"swipe":"grid");
 let focusMode=ls.get("nbg-focus",false), sec=ls.get("nbg-sec","img"), soundOn=false, feedBuilt=false, deferredInstall=null;
 const VIDS=(window.VIDEOS||[]).map(v=>({...v, vid:v.id, v:1, img:v.poster}));
@@ -423,11 +423,11 @@ document.addEventListener("click",e=>{ const t=e.target;
     if(A==="fs"){ focusMode=!focusMode; ls.set("nbg-focus",focusMode); return render(); } const r=curR(); if(!r) return; const el=$("#deck .card:not(.under)");
     if(A==="ok") return fly(el,1,()=>decide(r,"ok")); if(A==="no") return ask(r,el);
     if(A==="3d"){ show3d=!show3d; return render(); } if(A==="zoom"){ $("#zoomImg").src=show3d&&r.img3d?r.img3d:r.img; $("#zoom").hidden=false; return; } }
-  const v=t.closest(".tools [data-v]"); if(v){ const r=curR(); sel[r.key]=v.dataset.v; ls.set("nbg-sel",sel); $("#deck").dataset.cur=v.dataset.v; return render(); }
+  const v=t.closest(".tools [data-v]"); if(v){ const r=curR(); sel[r.key]=v.dataset.v; ls.set("nbg-sel2",sel); $("#deck").dataset.cur=v.dataset.v; return render(); }
   const g=t.closest(".g"); if(g){ const r=list().find(x=>x.vid===g.dataset.vid); if(!r) return;
     if(t.closest(".y")) return decide(r,"ok"); if(t.closest(".n")) return ask(r,null); }
 });
-document.addEventListener("change",e=>{ const s=e.target.closest(".g select"); if(s){ sel[s.dataset.key]=s.value; ls.set("nbg-sel",sel); render(); } });
+document.addEventListener("change",e=>{ const s=e.target.closest(".g select"); if(s){ sel[s.dataset.key]=s.value; ls.set("nbg-sel2",sel); render(); } });
 document.addEventListener("keydown",e=>{
   if(!$("#why").hidden){ if(e.key==="Escape") cancelWhy(); if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)) sendWhy(); return; }
   if(!$("#zoom").hidden){ if(e.key==="Escape") $("#zoom").hidden=true; return; }
