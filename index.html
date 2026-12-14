@@ -230,7 +230,7 @@ body.sec-vid .prog{display:none}
 <div id="zoom" hidden><img id="zoomImg" alt=""></div>
 <div id="toast" role="status"></div>
 
-<script src="data.js"></script>
+<script src="data.js?v=20261214-42"></script>
 <script>
 /* URL da app web do Apps Script (Implementar > App Web). Vazio = só neste dispositivo + resumo por WhatsApp. */
 const API_URL = "https://script.google.com/macros/s/AKfycbzt4yYCFQsQEiaaPE1OFgQcuv2P0fi0mDjaIM7SbfDDoMhf3miTSGXii-Lq4g_s3Wwg/exec";
@@ -242,6 +242,10 @@ const ITEMS=window.IMAGENS||[];
 let me=ls.get("nbg-me",null); if(!me||!me.dev){ me={name:"",dev:"d"+Math.random().toString(36).slice(2,10)+Date.now().toString(36)}; ls.set("nbg-me",me); }
 let mine=ls.get("nbg-mine",{});            // {versionId:{st,why}}
 let sel=ls.get("nbg-sel2",{});              // {key:versionId}
+if(!ls.get('nbg-filme-42',false)){
+  for(const item of ITEMS) if(item.group==='filme') delete sel[item.key];
+  ls.set('nbg-sel2',sel); ls.set('nbg-filme-42',true);
+}
 let mode=ls.get("nbg-mode", matchMedia("(pointer:coarse)").matches?"swipe":"grid");
 let focusMode=ls.get("nbg-focus",false), sec=ls.get("nbg-sec","img"), soundOn=false, feedBuilt=false, deferredInstall=null;
 const VIDS=(window.VIDEOS||[]).map(v=>({...v, vid:v.id, v:1, img:v.poster}));
