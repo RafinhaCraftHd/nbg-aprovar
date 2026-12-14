@@ -102,6 +102,8 @@ body.focus .stamp{top:64px}
 .g{flex-shrink:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);display:flex;flex-direction:column;min-width:0}
 .g[data-st="ok"]{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)} .g[data-st="no"]{border-color:var(--no);box-shadow:inset 0 0 0 1px var(--no)}
 .g .ph{flex:none;position:relative;aspect-ratio:9/16;border:0;padding:0;background:var(--chip);cursor:zoom-in;display:block;width:100%}
+.card.w{width:min(100cqw,calc(100cqh * 16 / 9));height:min(100cqh,calc(100cqw * 9 / 16))}
+.g.w .ph{aspect-ratio:16/9}
 .g .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .g .st{position:absolute;top:7px;left:7px;font:700 10px/1 var(--f-body);letter-spacing:.06em;text-transform:uppercase;padding:5px 7px;border-radius:5px;background:var(--panel);color:var(--muted)}
 .g[data-st="ok"] .st{background:var(--ok);color:#fff} .g[data-st="no"] .st{background:var(--no);color:#fff}
@@ -245,7 +247,7 @@ let focusMode=ls.get("nbg-focus",false), sec=ls.get("nbg-sec","img"), soundOn=fa
 const VIDS=(window.VIDEOS||[]).map(v=>({...v, vid:v.id, v:1, img:v.poster}));
 let filter="todo", show3d=false, hist=[], pending=null, pos=0, others={}, queueOut=ls.get("nbg-queue",[]);
 
-const FILTERS=[["todo","Por avaliar"],["all","Todas"],["c40","Cenas novas"],["antigas","Anteriores"],["rev","Em revisão"],["ok","Aprovadas"],["no","Não aprovadas"]];
+const FILTERS=[["todo","Por avaliar"],["all","Todas"],["c40","Cenas novas"],["filme","Filme 45 s"],["antigas","Anteriores"],["rev","Em revisão"],["ok","Aprovadas"],["no","Não aprovadas"]];
 const CHIPS=["Enquadramento diferente do 3D","Planta ou árvore errada","Edifício errado","Objeto ou pessoa a mais","Cara ou mãos estranhas","Luz ou cor","Parece falso / IA"];
 $("#chips").innerHTML=CHIPS.map(c=>`<button type="button" aria-pressed="false">${c}</button>`).join("");
 
@@ -253,7 +255,7 @@ function cur(it){ const v=it.versions.find(v=>v.id===sel[it.key])||it.versions[0
 function list(){ return ITEMS.map(cur); }
 function stOf(r){ return mine[r.vid]?.st||""; }
 function filtered(f=filter){ return list().filter(r=>{ const st=stOf(r);
-  return f==="all"||(f==="todo"?!st:f==="c40"?r.group==="c40":f==="antigas"?r.group!=="c40":f==="rev"?r.rev:st===f); }); }
+  return f==="all"||(f==="todo"?!st:f==="c40"?r.group==="c40":f==="filme"?r.group==="filme":f==="antigas"?(r.group!=="c40"&&r.group!=="filme"):f==="rev"?r.rev:st===f); }); }
 function queue(){ const f=filtered(); return (filter==="ok"||filter==="no"||filter==="todo")?f:f.filter(r=>!stOf(r)); }
 
 function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("on"),1800); }
@@ -305,7 +307,7 @@ function renderDeck(){
   const m=mine[r.vid]||{}, total=filter==="todo"?list().length:filtered().length;
   const posTxt=(filter==="ok"||filter==="no")?`${i+1} de ${q.length}`:`faltam ${q.length} de ${total}`;
   const vers=r.versions.length>1?r.versions.map(v=>`<button type="button" data-v="${v.id}" aria-pressed="${v.id===r.vid}">v${v.v}${/escolhida/.test(v.label)?" ★":""}</button>`).join(""):"";
-  const card=(x,under)=>`<div class="card${under?" under":""}"${under?' aria-hidden="true"':` tabindex="0" aria-label="${esc(x.n+" "+x.t)}. Seta direita aprova, seta esquerda não aprova."`}>
+  const card=(x,under)=>`<div class="card${x.group==="filme"?" w":""}${under?" under":""}"${under?' aria-hidden="true"':` tabindex="0" aria-label="${esc(x.n+" "+x.t)}. Seta direita aprova, seta esquerda não aprova."`}>
     <img src="${esc(show3d&&!under&&x.img3d?x.img3d:x.img)}" alt="${esc(x.t)}" draggable="false">
     ${under?"":`<span class="stamp ok">OK</span><span class="stamp no">NÃO</span>
     <div class="info"><div class="t1"><b>${esc(x.n)}</b>${esc(x.t)}</div><div class="t2">${esc(x.s)}${x.faces?" · com caras":""}${show3d?" · a ver o 3D":""}</div>
@@ -321,7 +323,7 @@ function renderDeck(){
 function renderGrid(){
   const L=filtered(), G=$("#grid");
   G.innerHTML=L.length?L.map(r=>{ const st=stOf(r), m=mine[r.vid]||{}, oth=(others[r.vid]||[]).map(o=>`${esc(o.pessoa||"Alguém")}: ${o.decisao==="ok"?"✓":"✕ "+esc(o.porque)}`).join(" · ");
-    return `<article class="g" data-st="${st}" data-vid="${r.vid}" data-key="${r.key}">
+    return `<article class="g${r.group==="filme"?" w":""}" data-st="${st}" data-vid="${r.vid}" data-key="${r.key}">
       <button type="button" class="ph" data-zoom="${esc(r.img)}" aria-label="Ampliar ${esc(r.t)}"><img src="${esc(r.img)}" alt="${esc(r.t)}" loading="lazy"><span class="st">${st==="ok"?"Aprovada":st==="no"?"Não aprovada":"Por avaliar"}</span>${r.rev?'<span class="rv">Em revisão</span>':""}</button>
       <div class="b"><div class="t"><b>${esc(r.n)}</b>${esc(r.t)}</div>
         <div class="m">${esc(r.s)}${r.img3d?` · <button type="button" data-zoom="${esc(r.img3d)}">ver 3D</button>`:""}</div>
